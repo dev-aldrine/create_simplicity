@@ -1,0 +1,7 @@
+{
+  "selector": "sablehinges:hinge",
+  "properties": {
+    "sable:mass": 0.25
+  }
+}
+

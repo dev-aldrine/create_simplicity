@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "pattern": [
+    "NN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "sablehinges:door_handle"
+  }
+}
+

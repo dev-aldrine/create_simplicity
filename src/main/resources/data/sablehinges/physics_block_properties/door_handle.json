@@ -1,0 +1,7 @@
+{
+  "selector": "sablehinges:door_handle",
+  "properties": {
+    "sable:mass": 0.05
+  }
+}
+

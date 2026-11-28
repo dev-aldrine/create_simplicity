@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=up,edge=false": { "model": "sablehinges:block/hinge" },
+    "facing=down,edge=false": { "model": "sablehinges:block/hinge", "x": 180 },
+    "facing=north,edge=false": { "model": "sablehinges:block/hinge", "x": 90 },
+    "facing=south,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 180 },
+    "facing=west,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 270 },
+    "facing=east,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 90 },
+    "facing=up,edge=true": { "model": "sablehinges:block/hinge_edge" },
+    "facing=down,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 180 },
+    "facing=north,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90 },
+    "facing=south,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 180 },
+    "facing=west,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 270 },
+    "facing=east,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 90 }
+  }
+}
