@@ -9,6 +9,7 @@ import dev.sablehinges.SableHinges;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,8 +26,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
@@ -35,37 +36,49 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class HingeBlock extends BaseEntityBlock implements BlockSubLevelCollisionShape {
+    public enum MountType implements StringRepresentable {
+        CORNER("corner"),
+        EDGE("edge"),
+        CENTER("center");
+
+        private final String name;
+
+        MountType(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     public static final MapCodec<HingeBlock> CODEC = simpleCodec(HingeBlock::new);
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.values());
-    public static final BooleanProperty EDGE = BooleanProperty.create("edge");
+    public static final EnumProperty<MountType> MOUNT = EnumProperty.create("mount", MountType.class);
 
-    // Matches hinge.json (corner [0..4, 15..17, 0..4]) & hinge_edge.json (edge [6..10, 15..17, 0..4])
     public static final double HALF_PLANE_BLOCKS = 0.125;
     public static final double DEPTH_BLOCKS = 0.125;
     public static final double CORNER_ANCHOR_OFFSET = 0.125;
-    public static final double EDGE_CENTER_OFFSET = 0.5;
+    public static final double CENTER_ANCHOR_OFFSET = 0.5;
     private static final double HALF_DEPTH_BLOCKS = 0.0625;
     private static final double CORNER_WIDTH = 0.25;
 
-    private static final VoxelShape SHAPE_UP = plate(Direction.UP, false);
-    private static final VoxelShape SHAPE_DOWN = plate(Direction.DOWN, false);
-    private static final VoxelShape SHAPE_NORTH = plate(Direction.NORTH, false);
-    private static final VoxelShape SHAPE_SOUTH = plate(Direction.SOUTH, false);
-    private static final VoxelShape SHAPE_WEST = plate(Direction.WEST, false);
-    private static final VoxelShape SHAPE_EAST = plate(Direction.EAST, false);
+    private static final VoxelShape[][] SHAPES = new VoxelShape[MountType.values().length][Direction.values().length];
 
-    private static final VoxelShape EDGE_SHAPE_UP = plate(Direction.UP, true);
-    private static final VoxelShape EDGE_SHAPE_DOWN = plate(Direction.DOWN, true);
-    private static final VoxelShape EDGE_SHAPE_NORTH = plate(Direction.NORTH, true);
-    private static final VoxelShape EDGE_SHAPE_SOUTH = plate(Direction.SOUTH, true);
-    private static final VoxelShape EDGE_SHAPE_WEST = plate(Direction.WEST, true);
-    private static final VoxelShape EDGE_SHAPE_EAST = plate(Direction.EAST, true);
+    static {
+        for (MountType mount : MountType.values()) {
+            for (Direction dir : Direction.values()) {
+                SHAPES[mount.ordinal()][dir.ordinal()] = plate(dir, mount);
+            }
+        }
+    }
 
     public HingeBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.UP)
-                .setValue(EDGE, false));
+                .setValue(MOUNT, MountType.CORNER));
     }
 
     public static BlockBehaviour.Properties defaultProperties() {
@@ -84,7 +97,7 @@ public class HingeBlock extends BaseEntityBlock implements BlockSubLevelCollisio
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, EDGE);
+        builder.add(FACING, MOUNT);
     }
 
     @Override
@@ -125,7 +138,7 @@ public class HingeBlock extends BaseEntityBlock implements BlockSubLevelCollisio
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shapeFor(state.getValue(FACING), state.getValue(EDGE));
+        return shapeFor(state.getValue(FACING), state.getValue(MOUNT));
     }
 
     @Override
@@ -133,7 +146,7 @@ public class HingeBlock extends BaseEntityBlock implements BlockSubLevelCollisio
         if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() instanceof Player) {
             return Shapes.empty();
         }
-        return shapeFor(state.getValue(FACING), state.getValue(EDGE));
+        return shapeFor(state.getValue(FACING), state.getValue(MOUNT));
     }
 
     @Override
@@ -157,43 +170,26 @@ public class HingeBlock extends BaseEntityBlock implements BlockSubLevelCollisio
     }
 
     public static VoxelShape shapeForFacing(Direction face) {
-        return shapeFor(face, false);
+        return shapeFor(face, MountType.CORNER);
     }
 
-    public static VoxelShape shapeFor(Direction face, boolean edge) {
-        if (edge) {
-            return switch (face) {
-                case UP -> EDGE_SHAPE_UP;
-                case DOWN -> EDGE_SHAPE_DOWN;
-                case NORTH -> EDGE_SHAPE_NORTH;
-                case SOUTH -> EDGE_SHAPE_SOUTH;
-                case WEST -> EDGE_SHAPE_WEST;
-                case EAST -> EDGE_SHAPE_EAST;
-            };
-        }
-        return switch (face) {
-            case UP -> SHAPE_UP;
-            case DOWN -> SHAPE_DOWN;
-            case NORTH -> SHAPE_NORTH;
-            case SOUTH -> SHAPE_SOUTH;
-            case WEST -> SHAPE_WEST;
-            case EAST -> SHAPE_EAST;
-        };
+    public static VoxelShape shapeFor(Direction face, MountType mount) {
+        return SHAPES[mount.ordinal()][face.ordinal()];
     }
 
-    private static VoxelShape plate(Direction face, boolean edge) {
-        double w = CORNER_WIDTH;
+    private static VoxelShape plate(Direction face, MountType mount) {
         double hd = HALF_DEPTH_BLOCKS;
-        double cMin = edge ? 0.5 - HALF_PLANE_BLOCKS : 0.0;
-        double cMax = edge ? 0.5 + HALF_PLANE_BLOCKS : w;
+        double aMin = mount == MountType.CORNER ? 0.0 : 0.5 - HALF_PLANE_BLOCKS;
+        double aMax = mount == MountType.CORNER ? CORNER_WIDTH : 0.5 + HALF_PLANE_BLOCKS;
+        double bMin = mount == MountType.CENTER ? 0.5 - HALF_PLANE_BLOCKS : 0.0;
+        double bMax = mount == MountType.CENTER ? 0.5 + HALF_PLANE_BLOCKS : CORNER_WIDTH;
         return switch (face) {
-            case UP -> Shapes.box(cMin, 1.0 - hd, 0.0, cMax, 1.0 + hd, w);
-            case DOWN -> Shapes.box(cMin, -hd, 0.0, cMax, hd, w);
-            case NORTH -> Shapes.box(cMin, 0.0, -hd, cMax, w, hd);
-            case SOUTH -> Shapes.box(cMin, 0.0, 1.0 - hd, cMax, w, 1.0 + hd);
-            case WEST -> Shapes.box(-hd, 0.0, cMin, hd, w, cMax);
-            case EAST -> Shapes.box(1.0 - hd, 0.0, cMin, 1.0 + hd, w, cMax);
+            case UP -> Shapes.box(aMin, 1.0 - hd, bMin, aMax, 1.0 + hd, bMax);
+            case DOWN -> Shapes.box(aMin, -hd, bMin, aMax, hd, bMax);
+            case NORTH -> Shapes.box(aMin, bMin, -hd, aMax, bMax, hd);
+            case SOUTH -> Shapes.box(aMin, bMin, 1.0 - hd, aMax, bMax, 1.0 + hd);
+            case WEST -> Shapes.box(-hd, bMin, aMin, hd, bMax, aMax);
+            case EAST -> Shapes.box(1.0 - hd, bMin, aMin, 1.0 + hd, bMax, aMax);
         };
     }
 }
-

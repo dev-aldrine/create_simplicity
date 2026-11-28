@@ -43,10 +43,10 @@ public final class HingeSpawner {
             SubLevel sub = container.allocateNewSubLevel(pose);
             LevelPlot plot = sub.getPlot();
             plot.newEmptyChunk(plot.getCenterChunk());
-            boolean edgeCenter = HingePlacement.isEdgeCenter(placement.face(), placement.lx(), placement.ly(), placement.lz());
+            HingeBlock.MountType mount = HingePlacement.mountType(placement.face(), placement.lx(), placement.ly(), placement.lz());
             BlockState hingeState = SableHingesBlocks.HINGE.get().defaultBlockState()
                     .setValue(HingeBlock.FACING, Direction.UP)
-                    .setValue(HingeBlock.EDGE, edgeCenter);
+                    .setValue(HingeBlock.MOUNT, mount);
             if (!plot.getEmbeddedLevelAccessor().setBlock(BlockPos.ZERO, hingeState, 3)) {
                 ((ServerSubLevel) sub).markRemoved();
                 return null;

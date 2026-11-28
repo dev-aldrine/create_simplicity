@@ -30,9 +30,10 @@ public final class HingeSubLevelLightSample {
             return BlockPos.containing(world);
         }
         Pose3dc hingePose = hingeSub.renderPose();
-        Vec3 anchorPlot = HingePlacement.hingeOutwardAnchorPlot(
-                BlockPos.ZERO, hingeState.hasProperty(dev.sablehinges.hinge.HingeBlock.EDGE)
-                        && hingeState.getValue(dev.sablehinges.hinge.HingeBlock.EDGE));
+        dev.sablehinges.hinge.HingeBlock.MountType mount = hingeState.hasProperty(dev.sablehinges.hinge.HingeBlock.MOUNT)
+                ? hingeState.getValue(dev.sablehinges.hinge.HingeBlock.MOUNT)
+                : dev.sablehinges.hinge.HingeBlock.MountType.CORNER;
+        Vec3 anchorPlot = HingePlacement.hingeOutwardAnchorPlot(BlockPos.ZERO, mount);
         double plateOut = 0.1425;
         Vec3 world = hingePose.transformPosition(new Vec3(anchorPlot.x, anchorPlot.y + plateOut, anchorPlot.z));
         return BlockPos.containing(world);

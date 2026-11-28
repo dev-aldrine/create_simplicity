@@ -25,7 +25,7 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 public final class HingePlacement {
-    // 4x4 pixel hinge snaps to the 8 perimeter slots (4 corners + 4 center-edges) of a 16x16 face
+    // 4x4 pixel hinge snaps to the full 3x3 grid (4 corners + 4 center-edges + 1 center)
     private static final double CORNER_LOW = 2.0 / 16.0;
     private static final double CORNER_MID = 8.0 / 16.0;
     private static final double CORNER_HIGH = 14.0 / 16.0;
@@ -37,7 +37,8 @@ public final class HingePlacement {
             {CORNER_MID, CORNER_LOW},
             {CORNER_MID, CORNER_HIGH},
             {CORNER_LOW, CORNER_MID},
-            {CORNER_HIGH, CORNER_MID}
+            {CORNER_HIGH, CORNER_MID},
+            {CORNER_MID, CORNER_MID}
     };
     public static final double HOST_LOCK_DISTAL_BLOCKS = 3.0;
 
@@ -48,21 +49,47 @@ public final class HingePlacement {
         return Math.floorMod(degrees, 360);
     }
 
-    public static boolean isEdgeCenter(Direction face, double lx, double ly, double lz) {
-        return switch (face.getAxis()) {
-            case X -> Math.abs(ly - 0.5) < 0.1 || Math.abs(lz - 0.5) < 0.1;
-            case Y -> Math.abs(lx - 0.5) < 0.1 || Math.abs(lz - 0.5) < 0.1;
-            case Z -> Math.abs(lx - 0.5) < 0.1 || Math.abs(ly - 0.5) < 0.1;
-        };
+    public static HingeBlock.MountType mountType(Direction face, double lx, double ly, double lz) {
+        double a;
+        double b;
+        switch (face.getAxis()) {
+            case X -> {
+                a = ly;
+                b = lz;
+            }
+            case Y -> {
+                a = lx;
+                b = lz;
+            }
+            case Z -> {
+                a = lx;
+                b = ly;
+            }
+            default -> {
+                return HingeBlock.MountType.CORNER;
+            }
+        }
+        boolean midA = Math.abs(a - 0.5) < 0.1;
+        boolean midB = Math.abs(b - 0.5) < 0.1;
+        if (midA && midB) {
+            return HingeBlock.MountType.CENTER;
+        }
+        if (midA || midB) {
+            return HingeBlock.MountType.EDGE;
+        }
+        return HingeBlock.MountType.CORNER;
     }
 
     /**
-     * Computes the Y-rotation (0, 90, 180, or 270) that aligns either the corner-mounted
-     * HingeBlock ([0..4] x [0..4] at local (0.125, 1.0, 0.125)) or the edge-center-mounted
-     * HingeBlock ([6..10] x [0..4] at local (0.5, 1.0, 0.125)) onto the clicked perimeter
-     * slot of the host block while keeping the sublevel's 1x1 block grid flush with the host.
+     * Computes the Y-rotation (0, 90, 180, or 270) that aligns the HingeBlock (CORNER, EDGE, or CENTER)
+     * onto the clicked 3x3 slot of the host block while keeping the sublevel's 1x1 block grid flush.
      */
     public static int cornerYRotationDegrees(Direction face, double lx, double ly, double lz) {
+        HingeBlock.MountType mount = mountType(face, lx, ly, lz);
+        if (mount == HingeBlock.MountType.CENTER) {
+            return 0;
+        }
+
         Quaterniond zeroOrient = plotOrientationForFace(face, 0);
         Matrix3d basis = new Matrix3d().set(zeroOrient);
         Vector3d xAxis = basis.getColumn(0, new Vector3d());
@@ -74,7 +101,7 @@ public final class HingePlacement {
         double cx = dx * xAxis.x + dy * xAxis.y + dz * xAxis.z;
         double cz = dx * zAxis.x + dy * zAxis.y + dz * zAxis.z;
 
-        if (isEdgeCenter(face, lx, ly, lz)) {
+        if (mount == HingeBlock.MountType.EDGE) {
             if (Math.abs(cz) >= Math.abs(cx)) {
                 return cz < 0.0 ? 0 : 180;
             }
@@ -428,15 +455,20 @@ public final class HingePlacement {
     }
 
     public static Vec3 hingeOutwardAnchorPlot(BlockPos plotCell) {
-        return hingeOutwardAnchorPlot(plotCell, false);
+        return hingeOutwardAnchorPlot(plotCell, HingeBlock.MountType.CORNER);
     }
 
-    public static Vec3 hingeOutwardAnchorPlot(BlockPos plotCell, boolean edgeCenter) {
-        double anchorX = edgeCenter ? HingeBlock.EDGE_CENTER_OFFSET : HingeBlock.CORNER_ANCHOR_OFFSET;
+    public static Vec3 hingeOutwardAnchorPlot(BlockPos plotCell, HingeBlock.MountType mount) {
+        double anchorX = mount == HingeBlock.MountType.CORNER
+                ? HingeBlock.CORNER_ANCHOR_OFFSET
+                : HingeBlock.CENTER_ANCHOR_OFFSET;
+        double anchorZ = mount == HingeBlock.MountType.CENTER
+                ? HingeBlock.CENTER_ANCHOR_OFFSET
+                : HingeBlock.CORNER_ANCHOR_OFFSET;
         return new Vec3(
                 plotCell.getX() + anchorX,
                 plotCell.getY() + 1.0,
-                plotCell.getZ() + HingeBlock.CORNER_ANCHOR_OFFSET
+                plotCell.getZ() + anchorZ
         );
     }
 

@@ -1,16 +1,22 @@
 {
   "variants": {
-    "facing=up,edge=false": { "model": "sablehinges:block/hinge" },
-    "facing=down,edge=false": { "model": "sablehinges:block/hinge", "x": 180 },
-    "facing=north,edge=false": { "model": "sablehinges:block/hinge", "x": 90 },
-    "facing=south,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 180 },
-    "facing=west,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 270 },
-    "facing=east,edge=false": { "model": "sablehinges:block/hinge", "x": 90, "y": 90 },
-    "facing=up,edge=true": { "model": "sablehinges:block/hinge_edge" },
-    "facing=down,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 180 },
-    "facing=north,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90 },
-    "facing=south,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 180 },
-    "facing=west,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 270 },
-    "facing=east,edge=true": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 90 }
+    "facing=up,mount=corner": { "model": "sablehinges:block/hinge" },
+    "facing=down,mount=corner": { "model": "sablehinges:block/hinge", "x": 180 },
+    "facing=north,mount=corner": { "model": "sablehinges:block/hinge", "x": 90 },
+    "facing=south,mount=corner": { "model": "sablehinges:block/hinge", "x": 90, "y": 180 },
+    "facing=west,mount=corner": { "model": "sablehinges:block/hinge", "x": 90, "y": 270 },
+    "facing=east,mount=corner": { "model": "sablehinges:block/hinge", "x": 90, "y": 90 },
+    "facing=up,mount=edge": { "model": "sablehinges:block/hinge_edge" },
+    "facing=down,mount=edge": { "model": "sablehinges:block/hinge_edge", "x": 180 },
+    "facing=north,mount=edge": { "model": "sablehinges:block/hinge_edge", "x": 90 },
+    "facing=south,mount=edge": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 180 },
+    "facing=west,mount=edge": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 270 },
+    "facing=east,mount=edge": { "model": "sablehinges:block/hinge_edge", "x": 90, "y": 90 },
+    "facing=up,mount=center": { "model": "sablehinges:block/hinge_center" },
+    "facing=down,mount=center": { "model": "sablehinges:block/hinge_center", "x": 180 },
+    "facing=north,mount=center": { "model": "sablehinges:block/hinge_center", "x": 90 },
+    "facing=south,mount=center": { "model": "sablehinges:block/hinge_center", "x": 90, "y": 180 },
+    "facing=west,mount=center": { "model": "sablehinges:block/hinge_center", "x": 90, "y": 270 },
+    "facing=east,mount=center": { "model": "sablehinges:block/hinge_center", "x": 90, "y": 90 }
   }
 }

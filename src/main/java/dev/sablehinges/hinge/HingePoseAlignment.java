@@ -46,7 +46,7 @@ public final class HingePoseAlignment {
         if (rotationPoint == null) {
             rotationPoint = new Vector3d(plotCell.getX() + 0.5, plotCell.getY() + 0.5, plotCell.getZ() + 0.5);
         }
-        Vec3 anchorPlot = HingePlacement.hingeOutwardAnchorPlot(plotCell, be.isEdgeCenter());
+        Vec3 anchorPlot = HingePlacement.hingeOutwardAnchorPlot(plotCell, be.mountType());
         Vector3d delta = new Vector3d(
                 anchorPlot.x - rotationPoint.x(),
                 anchorPlot.y - rotationPoint.y(),

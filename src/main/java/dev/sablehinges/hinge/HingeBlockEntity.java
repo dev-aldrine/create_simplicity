@@ -172,8 +172,8 @@ public class HingeBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean isEdgeCenter() {
-        return HingePlacement.isEdgeCenter(this.face, this.attachLx, this.attachLy, this.attachLz);
+    public HingeBlock.MountType mountType() {
+        return HingePlacement.mountType(this.face, this.attachLx, this.attachLy, this.attachLz);
     }
 
     public HingeAnchorKey anchorKey() {
@@ -200,7 +200,7 @@ public class HingeBlockEntity extends BlockEntity {
             return;
         }
 
-        Vec3 hingeAnchorPlot = HingePlacement.hingeOutwardAnchorPlot(hingeCell, this.isEdgeCenter());
+        Vec3 hingeAnchorPlot = HingePlacement.hingeOutwardAnchorPlot(hingeCell, this.mountType());
         Vector3d hingePoint = new Vector3d(hingeAnchorPlot.x, hingeAnchorPlot.y, hingeAnchorPlot.z);
         Quaterniond hingeFrameOrient = new Quaterniond(JOINT_X_TO_HINGE_Y);
 
